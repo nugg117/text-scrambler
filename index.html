@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Text Scrambler</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #f0f0f0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    label {
+      margin-top: 10px;
+    }
+
+    textarea, input {
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+      border: 1px solid #444;
+      padding: 10px;
+      width: 300px;
+      margin-top: 5px;
+    }
+
+    textarea[readonly] {
+      background-color: #2a2a2a;
+    }
+
+    button {
+      background-color: #333;
+      color: #f0f0f0;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    .button-row {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Text Scrambler / Unscrambler</h2>
+
+  <label>Enter Text:</label><br>
+  <textarea id="inputText" rows="4"></textarea><br>
+
+  <label>Password:</label><br>
+  <input type="text" id="password"><br>
+
+  <div class="button-row">
+    <button onclick="scramble()">Scramble</button>
+    <button onclick="unscramble()">Unscramble</button>
+  </div>
+
+  <label>Output:</label><br>
+  <textarea id="outputText" rows="4" readonly></textarea><br>
+
+  <div class="button-row">
+    <button onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+    <button onclick="deleteAll()">🗑️ Delete All</button>
+  </div>
+
+  <script>
+    const marker = "§SCR§";
+
+    function scramble() {
+      const text = document.getElementById("inputText").value;
+      const password = document.getElementById("password").value;
+
+      if (text.startsWith(marker)) {
+        alert("This text is already scrambled. Please unscramble it before scrambling again.");
+        return;
+      }
+
+      let result = "";
+      for (let i = 0; i < text.length; i++) {
+        const shift = password.charCodeAt(i % password.length);
+        result += String.fromCharCode((text.charCodeAt(i) + shift) % 256);
+      }
+
+      document.getElementById("outputText").value = marker + result;
+    }
+
+    function unscramble() {
+      let text = document.getElementById("inputText").value;
+      const password = document.getElementById("password").value;
+
+      if (!text.startsWith(marker)) {
+        alert("This text doesn't appear to be scrambled with this tool.");
+        return;
+      }
+
+      text = text.slice(marker.length);
+      let result = "";
+      for (let i = 0; i < text.length; i++) {
+        const shift = password.charCodeAt(i % password.length);
+        result += String.fromCharCode((text.charCodeAt(i) - shift + 256) % 256);
+      }
+
+      document.getElementById("outputText").value = result;
+    }
+
+    function copyToClipboard() {
+      const output = document.getElementById("outputText");
+      output.select();
+      output.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      alert("Copied to clipboard!");
+    }
+
+    function deleteAll() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("outputText").value = "";
+    }
+  </script>
+</body>
+</html>
